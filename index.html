@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QRify — QR Code Generator by IMAGIFA</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --bg-0: #090d1a;
+    --card: rgba(24, 31, 50, 0.72);
+    --card-border: rgba(255, 255, 255, 0.07);
+    --field: rgba(11, 16, 30, 0.6);
+    --field-border: rgba(255, 255, 255, 0.09);
+    --ink: #f3f6fc;
+    --muted: #818ba6;
+    --muted-dim: #5b647e;
+    --indigo: #5b4ee5;
+    --indigo-2: #6c5ce7;
+    --blue: #5b9bf5;
+    --blue-2: #8ab8ff;
+    --cyan: #38d6ef;
+    --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  .qrf-root {
+    font-family: var(--font);
+    color: var(--ink);
+    background:
+      radial-gradient(900px 520px at 50% 8%, #16203a 0%, transparent 60%),
+      radial-gradient(700px 600px at 50% 120%, #141d36 0%, transparent 55%),
+      var(--bg-0);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 40px 18px 28px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .qrf-shell { width: 100%; max-width: 480px; }
+
+  .qrf-title {
+    text-align: center; font-size: 46px; font-weight: 800;
+    letter-spacing: -0.02em; line-height: 1;
+    background: linear-gradient(120deg, var(--blue) 0%, var(--blue-2) 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .qrf-sub { text-align: center; color: var(--muted); font-size: 15px; font-weight: 500; margin-top: 8px; margin-bottom: 30px; }
+
+  .qrf-card {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: 26px; padding: 30px 26px;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 30px 60px -30px rgba(0,0,0,0.7);
+  }
+  .qrf-card-head { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+  .qrf-icon {
+    width: 46px; height: 46px; border-radius: 13px;
+    background: linear-gradient(135deg, #3b3f8f, #5b4ee5);
+    display: grid; place-items: center; flex-shrink: 0;
+    box-shadow: 0 8px 20px -6px rgba(91,78,229,0.6);
+  }
+  .qrf-card-title { font-size: 22px; font-weight: 700; }
+
+  .qrf-field { margin-bottom: 22px; }
+  .qrf-label {
+    display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+    color: var(--muted); text-transform: uppercase; margin-bottom: 10px;
+  }
+  .qrf-input, .qrf-textarea, .qrf-select {
+    width: 100%; background: var(--field); border: 1px solid var(--field-border);
+    border-radius: 14px; padding: 15px 16px; color: var(--ink);
+    font-family: var(--font); font-size: 15px; font-weight: 600; outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .qrf-textarea { resize: vertical; min-height: 74px; line-height: 1.5; }
+  .qrf-input::placeholder, .qrf-textarea::placeholder { color: var(--muted-dim); font-weight: 500; }
+  .qrf-input:focus, .qrf-textarea:focus, .qrf-select:focus {
+    border-color: var(--indigo-2); box-shadow: 0 0 0 4px rgba(108,92,231,0.16);
+  }
+  .qrf-select { appearance: none; -webkit-appearance: none; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23818ba6' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px;
+  }
+  .qrf-select option { background: #131a2c; color: var(--ink); }
+
+  .qrf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .qrf-color { display: flex; align-items: center; gap: 9px; }
+  .qrf-swatch {
+    width: 46px; height: 46px; padding: 0; border: 1px solid var(--field-border);
+    border-radius: 12px; background: transparent; cursor: pointer; flex-shrink: 0;
+  }
+  .qrf-color .qrf-input { flex: 1; }
+
+  /* Preview */
+  .qrf-preview-frame {
+    margin-top: 26px; border-radius: 18px; padding: 20px;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 220px; transition: background 0.2s;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+  }
+  .qrf-preview-frame canvas { display: block; max-width: 100%; height: auto; border-radius: 4px; }
+  .qrf-placeholder {
+    color: var(--muted-dim); font-size: 13px; font-weight: 600; text-align: center; line-height: 1.6;
+  }
+
+  .qrf-actions { display: flex; gap: 12px; margin-top: 22px; }
+  .qrf-btn {
+    flex: 1; border: none; cursor: pointer; font-family: var(--font);
+    font-size: 16px; font-weight: 700; padding: 17px 18px; border-radius: 16px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    transition: transform 0.12s ease, box-shadow 0.2s, opacity 0.2s;
+  }
+  .qrf-btn-primary {
+    background: linear-gradient(135deg, var(--indigo) 0%, var(--indigo-2) 100%); color: #fff;
+    box-shadow: 0 14px 34px -10px rgba(91,78,229,0.7), 0 0 0 1px rgba(255,255,255,0.04) inset;
+  }
+  .qrf-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 18px 40px -10px rgba(91,78,229,0.85); }
+  .qrf-btn-primary:active { transform: translateY(0); }
+  .qrf-btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+  .qrf-btn-ghost {
+    background: rgba(255,255,255,0.04); color: var(--muted); border: 1px solid var(--field-border);
+  }
+  .qrf-btn-ghost:hover { color: var(--ink); background: rgba(255,255,255,0.07); }
+  .qrf-btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .qrf-hint { font-size: 12px; color: var(--muted-dim); margin-top: 14px; line-height: 1.5; text-align: center; }
+
+  .qrf-footer {
+    margin-top: 30px; text-align: center; font-size: 12px; font-weight: 700;
+    letter-spacing: 0.16em; color: var(--muted-dim);
+  }
+  .qrf-footer b {
+    background: linear-gradient(120deg, var(--blue) 0%, var(--indigo-2) 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) { .qrf-btn { transition: none; } }
+  @media (max-width: 380px) { .qrf-title { font-size: 38px; } }
+</style>
+</head>
+<body>
+<div class="qrf-root">
+  <div class="qrf-shell">
+
+    <h1 class="qrf-title">QRify</h1>
+    <p class="qrf-sub">QR Code Generator Ver 1.0 by IMAGIFA</p>
+
+    <div class="qrf-card">
+      <div class="qrf-card-head">
+        <div class="qrf-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M3 3h7v7H3V3zm2 2v3h3V5H5zM14 3h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5z" fill="#fff"/>
+            <path d="M14 14h3v3h-3v-3zm5 0h2v2h-2v-2zm-5 5h2v2h-2v-2zm3 0h4v2h-4v-2zm2-3h2v2h-2v-2z" fill="#8ab8ff"/>
+          </svg>
+        </div>
+        <div class="qrf-card-title">Buat QR Code</div>
+      </div>
+
+      <div class="qrf-field">
+        <label class="qrf-label" for="qrText">Isi / URL</label>
+        <textarea class="qrf-textarea" id="qrText" placeholder="https://contoh.com atau teks bebas" autocomplete="off">https://imagifa.blogspot.com</textarea>
+      </div>
+
+      <div class="qrf-field">
+        <div class="qrf-row">
+          <div>
+            <label class="qrf-label" for="qrSize">Ukuran (px)</label>
+            <input class="qrf-input" id="qrSize" inputmode="numeric" value="300" autocomplete="off" />
+          </div>
+          <div>
+            <label class="qrf-label" for="qrEc">Koreksi Error</label>
+            <select class="qrf-select" id="qrEc">
+              <option value="L">L — 7%</option>
+              <option value="M" selected>M — 15%</option>
+              <option value="Q">Q — 25%</option>
+              <option value="H">H — 30%</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="qrf-field" style="margin-bottom:0;">
+        <div class="qrf-row">
+          <div>
+            <label class="qrf-label">Warna Modul</label>
+            <div class="qrf-color">
+              <input type="color" class="qrf-swatch" id="qrDark" value="#141a2e" />
+              <input class="qrf-input" id="qrDarkHex" value="141a2e" maxlength="6" autocomplete="off" />
+            </div>
+          </div>
+          <div>
+            <label class="qrf-label">Background</label>
+            <div class="qrf-color">
+              <input type="color" class="qrf-swatch" id="qrLight" value="#ffffff" />
+              <input class="qrf-input" id="qrLightHex" value="ffffff" maxlength="6" autocomplete="off" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="qrf-preview-frame" id="qrFrame" style="background:#ffffff;">
+        <span class="qrf-placeholder" id="qrPlaceholder">QR akan muncul di sini</span>
+      </div>
+
+      <div class="qrf-hint" id="qrHint"></div>
+    </div>
+
+    <div class="qrf-actions">
+      <button class="qrf-btn qrf-btn-primary" id="dlPng">Unduh PNG</button>
+      <button class="qrf-btn qrf-btn-ghost" id="dlSvg">Unduh SVG</button>
+    </div>
+
+    <div class="qrf-footer">POWERED BY <b>IMAGIFA</b></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var QUIET = 4; // quiet-zone (modules) supaya tetap mudah di-scan
+  var currentModel = null;
+
+  function clampSize(v) {
+    var n = parseInt(String(v).replace(/[^0-9]/g, ''), 10);
+    if (isNaN(n)) n = 300;
+    return Math.min(Math.max(n, 80), 1600);
+  }
+
+  // Hitung matriks QR memakai qrcodejs (model internal: getModuleCount / isDark)
+  function buildModel(text, level) {
+    var holder = document.createElement('div');
+    var qr = new QRCode(holder, {
+      text: text,
+      width: 256, height: 256,
+      correctLevel: QRCode.CorrectLevel[level] != null ? QRCode.CorrectLevel[level] : QRCode.CorrectLevel.M
+    });
+    return qr._oQRCode; // QRCodeModel
+  }
+
+  function drawToCanvas(model, size, dark, light) {
+    var count = model.getModuleCount();
+    var total = count + QUIET * 2;
+    var scale = Math.max(1, Math.floor(size / total));
+    var px = total * scale;
+    var canvas = document.createElement('canvas');
+    canvas.width = px; canvas.height = px;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = light; ctx.fillRect(0, 0, px, px);
+    ctx.fillStyle = dark;
+    for (var r = 0; r < count; r++) {
+      for (var c = 0; c < count; c++) {
+        if (model.isDark(r, c)) {
+          ctx.fillRect((c + QUIET) * scale, (r + QUIET) * scale, scale, scale);
+        }
+      }
+    }
+    return canvas;
+  }
+
+  function buildSVG(model, size, dark, light) {
+    var count = model.getModuleCount();
+    var total = count + QUIET * 2;
+    var s = '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size +
+            '" viewBox="0 0 ' + total + ' ' + total + '" shape-rendering="crispEdges">';
+    s += '<rect width="' + total + '" height="' + total + '" fill="' + light + '"/>';
+    for (var r = 0; r < count; r++) {
+      for (var c = 0; c < count; c++) {
+        if (model.isDark(r, c)) {
+          s += '<rect x="' + (c + QUIET) + '" y="' + (r + QUIET) + '" width="1" height="1" fill="' + dark + '"/>';
+        }
+      }
+    }
+    return s + '</svg>';
+  }
+
+  function getColors() {
+    var d = ($('qrDarkHex').value || '141a2e').replace(/[^0-9a-fA-F]/g, '').slice(0, 6) || '141a2e';
+    var l = ($('qrLightHex').value || 'ffffff').replace(/[^0-9a-fA-F]/g, '').slice(0, 6) || 'ffffff';
+    return { dark: '#' + d, light: '#' + l };
+  }
+
+  function render() {
+    var text = $('qrText').value.trim();
+    var frame = $('qrFrame');
+    var cols = getColors();
+    frame.style.background = cols.light;
+
+    if (!text) {
+      currentModel = null;
+      frame.innerHTML = '<span class="qrf-placeholder">QR akan muncul di sini</span>';
+      $('qrHint').textContent = '';
+      $('dlPng').disabled = true; $('dlSvg').disabled = true;
+      return;
+    }
+    try {
+      var level = $('qrEc').value;
+      currentModel = buildModel(text, level);
+      var size = clampSize($('qrSize').value);
+      var displaySize = Math.min(size, 320); // preview di-cap agar pas di kartu
+      var canvas = drawToCanvas(currentModel, displaySize, cols.dark, cols.light);
+      frame.innerHTML = '';
+      frame.appendChild(canvas);
+      $('qrHint').textContent = '';
+      $('dlPng').disabled = false; $('dlSvg').disabled = false;
+    } catch (e) {
+      currentModel = null;
+      frame.innerHTML = '<span class="qrf-placeholder">Teks terlalu panjang untuk level ini.<br>Coba perpendek atau turunkan koreksi error.</span>';
+      $('qrHint').textContent = '';
+      $('dlPng').disabled = true; $('dlSvg').disabled = true;
+    }
+  }
+
+  function triggerDownload(href, filename) {
+    var a = document.createElement('a');
+    a.href = href; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  $('dlPng').addEventListener('click', function () {
+    if (!currentModel) return;
+    var cols = getColors();
+    var canvas = drawToCanvas(currentModel, clampSize($('qrSize').value), cols.dark, cols.light);
+    triggerDownload(canvas.toDataURL('image/png'), 'qrcode.png');
+  });
+
+  $('dlSvg').addEventListener('click', function () {
+    if (!currentModel) return;
+    var cols = getColors();
+    var svg = buildSVG(currentModel, clampSize($('qrSize').value), cols.dark, cols.light);
+    var blob = new Blob([svg], { type: 'image/svg+xml' });
+    var url = URL.createObjectURL(blob);
+    triggerDownload(url, 'qrcode.svg');
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+
+  // Sinkronkan color picker <-> hex
+  function linkColor(picker, hex) {
+    $(picker).addEventListener('input', function (e) {
+      $(hex).value = e.target.value.replace('#', '');
+      render();
+    });
+    $(hex).addEventListener('input', function (e) {
+      var v = e.target.value.replace(/[^0-9a-fA-F]/g, '').slice(0, 6);
+      e.target.value = v;
+      if (v.length === 6) $(picker).value = '#' + v;
+      render();
+    });
+  }
+  linkColor('qrDark', 'qrDarkHex');
+  linkColor('qrLight', 'qrLightHex');
+
+  var timer;
+  function debounced() { clearTimeout(timer); timer = setTimeout(render, 200); }
+  ['qrText', 'qrSize', 'qrEc'].forEach(function (id) { $(id).addEventListener('input', debounced); });
+  $('qrEc').addEventListener('change', render);
+
+  // Render awal setelah library siap
+  if (window.QRCode) { render(); }
+  else { window.addEventListener('load', render); }
+})();
+</script>
+</body>
+</html>
